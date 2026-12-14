@@ -1,0 +1,82 @@
+{
+ "v": 1,
+ "year": "2026-27",
+ "types": [
+  {
+   "id": "m9",
+   "fam": "std",
+   "n": "In-house 9 months",
+   "s": "2026-09-14",
+   "e": "2027-06-15",
+   "adj": 0,
+   "fs": "",
+   "fe": "",
+   "after": "Summer Fun"
+  },
+  {
+   "id": "m85",
+   "fam": "p85",
+   "n": "In-house 8.5 months",
+   "s": "2026-10-01",
+   "e": "2027-06-15",
+   "adj": 0,
+   "fs": "2027-05-25",
+   "fe": "2027-05-31",
+   "after": "Teacher’s discretion"
+  },
+  {
+   "id": "m8",
+   "fam": "std",
+   "n": "Extraescolar 8 months",
+   "s": "2026-10-01",
+   "e": "2027-05-31",
+   "adj": -1,
+   "fs": "2027-05-15",
+   "fe": "2027-05-21",
+   "after": "Summer Fun"
+  }
+ ],
+ "hols": [
+  {
+   "s": "2026-12-23",
+   "e": "2027-01-06",
+   "t": "xmas",
+   "n": "Christmas break"
+  },
+  {
+   "s": "2027-03-15",
+   "e": "2027-03-19",
+   "t": "fallas",
+   "n": "Fallas break"
+  },
+  {
+   "s": "2027-03-25",
+   "e": "2027-04-05",
+   "t": "easter",
+   "n": "Easter break"
+  }
+ ],
+ "bank": [
+  {
+   "d": "2026-10-09",
+   "k": "bank",
+   "n": "Valencian Community Day"
+  },
+  {
+   "d": "2026-10-12",
+   "k": "bank",
+   "n": "National Day"
+  },
+  {
+   "d": "2026-12-07",
+   "k": "bridge",
+   "n": "Bridge day"
+  },
+  {
+   "d": "2026-12-08",
+   "k": "bank",
+   "n": "Immaculate Conception"
+  }
+ ],
+ "sample": true
+}

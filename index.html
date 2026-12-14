@@ -51,59 +51,131 @@ tr.term td{background:var(--hd);color:#fff;font-weight:700;letter-spacing:.3px;p
 .empty{padding:40px;text-align:center;color:var(--mute)}
 .foot{margin-top:8px;font-size:12px;color:var(--mute)}.note{margin-top:10px;font-size:13px;font-style:italic}textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;resize:vertical}textarea:focus{outline:2px solid var(--ac)}
 td.t .hh{padding:1px 0;color:color-mix(in srgb,var(--c) 70%,var(--ink));font-weight:500}td.t .hh.e{font-weight:700}td.t.m .hh{border-left:3px solid var(--c);padding-left:8px}td.t.m .hh+.hh{margin-top:4px}
-@media print{body{background:#fff}aside,.tabs,.chips{display:none}.app{display:block;padding:0}.sheet{border:0}tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body>
-<div class="app">
+[hidden]{display:none!important}
+.nav{display:flex;gap:8px;align-items:center;padding:10px 22px;background:var(--hd);color:#fff}.nav b{margin-right:auto;font-size:16px}.steps{display:flex;gap:6px;align-items:center;color:#b9c4dc}.cl.big{font-size:13.5px}
+.navb{padding:7px 14px;border-radius:8px;border:1px solid transparent;background:none;color:#b9c4dc;cursor:pointer;font:inherit;font-size:14px}.navb.on{background:rgba(255,255,255,.16);color:#fff}
+.adm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;max-width:1300px;margin:0 auto;padding:22px}@media(max-width:900px){.adm{grid-template-columns:1fr;padding:12px}.nav{padding:10px 12px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;align-self:start}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.calbar{padding:8px 14px;border-radius:8px;font-size:13px;margin-bottom:10px;border:1px solid var(--line);background:var(--panel);color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.calbar.warn{border-color:var(--rev);color:var(--rev);background:color-mix(in srgb,var(--rev) 10%,var(--panel))}
+.mo{display:inline-block;vertical-align:top;margin:0 12px 12px 0;font-size:11px}.mo b{display:block;margin-bottom:3px}.mo .gr{display:grid;grid-template-columns:repeat(7,20px);gap:1px}
+.mo i{display:block;height:18px;text-align:center;font-style:normal;line-height:18px;border-radius:3px}.mo i.w{color:var(--mute);opacity:.55}.mo i.h{background:var(--hol);color:#fff;opacity:1}.mo i.b{background:#c0392b;color:#fff;opacity:1}
+.keyl{font-size:12px;color:var(--mute);margin:4px 0 10px}.keyl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
+details summary{cursor:pointer;color:var(--ac);font-size:13px;margin-bottom:6px}.cl{margin:6px 0 10px;padding-left:18px;font-size:12.5px;color:var(--mute)}
+@media print{body{background:#fff}aside,.tabs,.chips,.nav,.calbar,.adm{display:none!important}.app{display:block;padding:0}.sheet{border:0}tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.mo i{position:relative}.mo i.st::after,.mo i.en::after{position:absolute;right:1px;top:-1px;font-size:7px;line-height:8px}.mo i.st::after{content:"▶"}.mo i.en::after{content:"■"}
+.yl{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}.yl span{display:inline-flex;align-items:center;gap:5px}.yl i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.expo,.sav{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}.expo label,.sav label{display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--ink);font-size:14px}
+#pcal{display:none}.pm{display:grid;grid-template-columns:repeat(4,max-content);gap:12px 26px;margin:10px 0}.pm .mo{margin:0}.pm .mo .gr{grid-template-columns:repeat(7,26px)}.pm .mo i{height:22px;line-height:22px;font-size:11px}.pl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px;font-size:12px}.pl ul{margin:4px 0;padding-left:16px}
+@page cal{size:A4 landscape;margin:12mm}
+@media print{:root:root{--bg:#fff;--panel:#fff;--ink:#14213d;--mute:#64718a;--line:#e0e5ee;--hd:#14213d;--ass:#1d6b4f;--hol:#b7791f}.expo,.sav,#rest{display:none!important}body[data-view="a"] #vS{display:none!important}body[data-view="a"] #pcal{display:block;page:cal;color:#14213d}}
+</style></head><body data-view="a">
+<nav class="nav"><b>Schedule Builder</b><div class="steps"><button class="navb on" data-view="a">1 · Calendar</button><span>›</span><button class="navb" data-view="s">2 · Courses and groups</button></div></nav>
+<div class="app" id="vS" hidden>
 <aside>
- <h1>Schedule Builder</h1><p class="hint">Each tab is a group. Holidays, bank holidays and terms (at the bottom) are shared by all groups.</p>
+ <p class="hint">Each tab is a group. Holidays and bank holidays come from the shared academic year calendar.</p>
+ <label for="course">Course type (fills the dates)</label><select id="course"></select><p class="hint" id="chint"></p>
  <label for="tpl">Group type (sets blocks, lessons and rules)</label>
- <select id="tpl"><option value="">Custom</option><option value="inf">Infants</option><option value="ch14">CH1–CH4</option><option value="ch5">CH5</option><option value="ch6">CH6</option><option value="y">Y</option></select>
+ <select id="tpl"></select>
  <label for="name">Group name</label><input type="text" id="name" placeholder="e.g. CH5 · Tuesday & Thursday">
  <div class="g2"><div><label for="start">First class</label><input type="date" id="start"></div><div><label for="end">Course ends</label><input type="date" id="end"></div></div>
  <label>Class days</label><div class="days" id="days"></div>
- <div class="g2"><div><label for="fmt">Lesson length</label><select id="fmt"><option value="1">1 hour (two a week)</option><option value="2">2 hours (one a week)</option></select></div><div><label for="fh">Fun / flexible take (2h)</label><select id="fh"><option value="1">1 hour of the session</option><option value="2">The whole session</option></select></div></div>
- <p class="hint" style="margin-top:6px">2h groups: the other hour of a fun or flexible session is used for content. Exams always share one session. A block can end in the first hour and the next start in the second.</p>
+ <div class="g2"><div><label for="fmt">Lesson length</label><select id="fmt"></select></div><div><label for="fh" id="fhl">Fun / flexible take (2h)</label><select id="fh"></select></div></div>
+ <p class="hint" id="fhint" style="margin-top:6px">2h groups: the other hour of a fun or flexible session is used for content. Exams always share one session. A block can end in the first hour and the next start in the second.</p>
  <div class="g3"><div><label for="welcome">Welcome</label><input type="number" id="welcome" min="0" max="10"></div><div><label for="blocks">Blocks</label><input type="number" id="blocks" min="1" max="15"></div><div><label for="per">Lessons each</label><input type="number" id="per" min="1" max="15"></div></div>
  <div class="g2"><div><label for="label">Unit name</label><select id="label"><option>Block</option><option>Unit</option></select></div><div><label for="lens">Exceptions (e.g. 9=4)</label><input type="text" id="lens" placeholder="block=lessons"></div></div>
  <div class="g2"><div><label for="assess">After each block</label><select id="assess"><option value="none">Nothing</option><option value="home">Homework available</option><option value="hw">HW / Continuous assessment</option><option value="cano">Continuous assessment</option><option value="ca">Assessment with open / close dates</option></select></div><div><label for="close">Open for (days)</label><input type="number" id="close" min="1" max="60"></div></div>
  <h2>Exams and special lessons</h2>
  <label for="exam1">Term 1 exam (one lesson per line)</label><textarea id="exam1" rows="3"></textarea>
- <div class="g2"><div><label for="exam1min">Blocks done before exam</label><input type="number" id="exam1min" min="1" max="15"></div><div><label for="exam1after">Or force after block #</label><input type="number" id="exam1after" min="1" max="15"></div></div><p class="hint">The exam starts in the 2nd–3rd week of January (8–21 Jan) once those blocks are finished. The next block may start before the exam and finish after it.</p>
+ <div class="g2"><div><label for="exam1min">Blocks done before exam</label><input type="number" id="exam1min" min="1" max="15"></div><div><label for="exam1after">Or force after block #</label><input type="number" id="exam1after" min="1" max="15"></div></div><div class="g2"><div><label for="exam1from">Window from (MM-DD)</label><input type="text" id="exam1from" placeholder="01-08"></div><div><label for="exam1to">Window until (MM-DD)</label><input type="text" id="exam1to" placeholder="01-21"></div></div><p class="hint">The Term 1 exam starts on the first class in this window, once those blocks are finished. The next block may start before the exam and finish after it. Leave the exam box empty for groups with no Term 1 exam.</p>
  <label for="ending">End of course (one per line, fills the last lessons)</label><textarea id="ending" rows="5"></textarea>
- <div class="g2"><div><label for="spare">Spare lessons (“Flexible”)</label><select id="spare"><option value="end">Before final revision</option><option value="after">After Term 1 exam</option></select></div><div><label for="fun">Fun lessons included</label><select id="fun"><option value="both">Easter and Christmas</option><option value="easter">Easter only</option><option value="xmas">Christmas only</option><option value="none">None</option></select></div></div>
+ <div class="g2"><div><label for="spare">Spare lessons (“Flexible”)</label><select id="spare"><option value="end">Before final revision</option><option value="after">After Term 1 exam</option></select></div><div id="wfun"><label for="fun">Fun lessons included</label><select id="fun"><option value="both">Easter and Christmas</option><option value="easter">Easter only</option><option value="xmas">Christmas only</option><option value="none">None</option></select></div></div>
+ <div id="wfun2"><label for="efun">Easter Fun lessons</label><select id="efun"><option value="auto">Automatic (last lesson; both if the gap after Fallas is only 2 lessons)</option><option value="1">Last lesson before Easter</option><option value="2">Last two lessons before Easter</option></select>
  <label for="subst">If blocks don’t fit, replace fun lessons with regular ones</label><select id="subst"><option value="none">Never</option><option value="easter">Easter fun only</option><option value="both">Easter and Christmas</option></select>
- <p class="hint" style="margin-top:8px">Christmas Fun is the last lesson before the Christmas break. Easter Fun covers the lessons between the Fallas and Easter breaks (set the holiday types below).</p>
+ <p class="hint" style="margin-top:8px">Christmas Fun is the last lesson before the Christmas break. Easter Fun is the last lesson before the Easter break (or the last two, see the setting below). Holiday types are set in the calendar.</p></div>
  <h2>Extra sessions</h2><p class="hint">Either a fixed <b>date</b>, or <b>after block #</b> (takes the next class slot, before or after that block’s notice).</p>
  <div id="spec"></div><button class="add" data-add="spec">Add session</button>
  <h2>Flexible lessons (fixed dates)</h2><p class="hint">Pick a class date to make it a Flexible lesson. Everything after it shifts down, and one of the automatic flexible lessons at the end disappears. On an Easter Fun date, it replaces the fun lesson.</p>
  <div id="flex"></div><button class="add" data-add="flex">Add flexible lesson</button>
  <label for="note">Footnote (optional)</label><input type="text" id="note" placeholder="e.g. Block 9 is 4 lessons for Friday groups">
- <h2>Terms (shared)</h2><p class="hint">A heading is inserted from the date each term starts.</p><div id="terms"></div><button class="add" data-add="terms">Add term</button>
- <h2>Holiday periods (shared)</h2><p class="hint">Mark Christmas, Fallas and Easter so the fun lessons find their place.</p><div id="hols"></div><button class="add" data-add="hols">Add holiday period</button>
- <h2>Bank holidays (shared)</h2><div id="bank"></div><button class="add" data-add="bank">Add bank holiday</button>
+ <h2>Calendar</h2><div id="calsum"></div>
 </aside>
 <main>
+ <div class="calbar" id="rest" hidden></div>
+ <div class="expo" id="expo" hidden></div>
+ <div class="sav" id="sav" hidden><b>Save or open your work</b><p class="hint">Your groups are saved automatically in this browser. To keep a backup or continue on another computer, save them to a file and open it later.</p>
+  <div class="btns"><button class="btn p" data-act="sdl">Save to file</button><button class="btn" data-act="scp">Copy as text</button><label class="btn" style="display:inline-flex;margin:0;color:var(--ink);cursor:pointer">Open saved file<input type="file" id="sld" accept=".json,application/json" hidden></label></div>
+  <p class="hint" id="smsg"></p><label for="stext" style="display:block">Or paste saved text here</label><textarea id="stext" rows="4"></textarea><button class="btn" data-act="sload" style="margin-top:6px">Open pasted text</button></div>
+ <div class="calbar" id="calbar"></div>
  <div class="tabs" id="tabs"></div>
  <div class="chips" id="chips"></div>
  <div class="sheet"><div class="top"><div><h3 id="hT"></h3><p id="hS"></p></div><div class="legend" id="leg"></div></div><div class="scroll"><table><tbody id="rows"></tbody></table></div></div>
  <p class="note" id="note2"></p><p class="foot" id="foot"></p>
 </main></div>
+<div class="adm" id="vA">
+ <div class="panel">
+  <h1 style="font-size:19px;margin:0">Step 1 · Academic year calendar</h1>
+  <p class="hint">These dates are used by every course. Teachers only need to check them and continue; the administrator edits them once a year.</p>
+  <div class="calbar" id="calbar2"></div>
+  <div class="btns" style="margin-bottom:12px"><button class="btn" id="editbtn" data-act="edit">Edit calendar</button><button class="btn" data-act="pcal">Print calendar</button><button class="btn p" data-view="s">Continue to courses and groups →</button></div>
+  <div id="csum"></div>
+  <div id="cedit" hidden>
+  <div class="g2"><div><label for="cyear">Academic year</label><input type="text" id="cyear" placeholder="2026-27"></div><div><label>&nbsp;</label><button class="btn" id="easter">Suggest Easter break</button></div></div>
+  <h2>Course types</h2><p class="hint">Choosing a course type in a group fills its dates. “Block length change” is added to the lessons per block (use −1 for 8-month courses). If a final exam window is set, the exam lessons start on the first class on or after its start date (the revision lesson comes just before), and the rest of the course is filled with the “after exam” lesson.</p>
+  <div id="types"></div><button class="add" data-add="types">Add course type</button>
+  <h2>Holiday periods</h2><p class="hint">Mark Christmas, Fallas and Easter so the fun lessons and exams find their place.</p><div id="hols"></div><button class="add" data-add="hols">Add holiday period</button>
+  <h2>Bank holidays and bridge days</h2><div id="bank"></div><button class="add" data-add="bank">Add bank holiday or bridge day</button>
+  </div>
+ </div>
+ <div class="panel">
+  <h2 style="margin-top:0;border:0;padding:0">Check the year</h2><div id="yv"></div><div id="yleg"></div>
+  <div id="cshare" hidden>
+  <h2>Save and share</h2>
+  <div class="btns"><button class="btn p" id="dl">Download calendar.json</button><button class="btn" id="cp">Copy JSON</button><label class="btn" style="display:inline-block;margin:0;color:var(--ink);cursor:pointer">Load file<input type="file" id="ld" accept=".json,application/json" hidden></label><button class="btn" data-act="shared">Use the shared calendar</button></div>
+  <p class="hint" id="cmsg" style="margin-top:8px"></p>
+  <label for="cjson">Or paste a calendar here and press Load</label><textarea id="cjson" rows="7"></textarea><button class="btn" id="lt" style="margin-top:6px">Load pasted text</button>
+  </div>
+  <div class="btns" style="margin-top:18px"><button class="btn p" data-view="s">Continue to courses and groups →</button></div>
+ </div>
+</div>
+<div id="pcal"></div>
 <script>
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const BC=['#1f8a6b','#2a7fb8','#6a5acd','#c2792a','#2f9e44'];
 const X1='Revision\nExam 1\nExam 2',EN='Revision\nExam 1\nExam 2\nSummer Fun\nSummer Fun';
+const mm=(v,d)=>/^\d\d-\d\d$/.test(v||'')?v:d;
+const tp=o=>Object.assign({fam:'std',exam1:X1,exam1from:'01-08',exam1to:'01-21',ending:EN,fun:'both',welcome:2,close:14,lens:'',label:'Block',exam1after:0},o);
 const TPL={
- inf:{exam1min:4,blocks:9,per:6,assess:'none',spare:'end',subst:'none',spec:[]},
- ch14:{exam1min:5,blocks:10,per:5,assess:'home',spare:'end',subst:'easter',spec:[]},
- ch5:{exam1min:4,blocks:9,per:6,assess:'home',spare:'end',subst:'both',spec:[{d:'',after:2,pos:'b',n:'Irregular verb list part 1'},{d:'',after:6,pos:'b',n:'Irregular verb list part 2'}]},
- ch6:{exam1min:4,blocks:9,per:6,assess:'cano',spare:'end',subst:'both',spec:[]},
- y:{exam1min:4,blocks:9,per:6,assess:'ca',spare:'end',subst:'both',spec:[{d:'',after:2,pos:'a',n:'Pop-up quiz 1'},{d:'',after:6,pos:'a',n:'Pop-up quiz 2'}]}};
-const mk=(n,t)=>Object.assign({id:Math.random().toString(36).slice(2),name:n,type:t,flex:[],fmt:'1',fh:'1',fun:'both',start:'2026-10-01',end:'2027-07-30',days:[2,4],welcome:2,close:14,label:'Block',lens:'',exam1:X1,exam1after:0,ending:EN,note:'',over:{}},JSON.parse(JSON.stringify(TPL[t])));
-let S={cur:0,groups:[mk('CH5 · Tuesday & Thursday','ch5')],
- terms:[{s:'2026-10-01',n:'First term'},{s:'2027-02-01',n:'Second term'}],
+ inf:tp({n:'Infants',exam1min:4,blocks:9,per:6,assess:'none',spare:'end',subst:'none',spec:[]}),
+ ch14:tp({n:'CH1–CH4',exam1min:5,blocks:10,per:5,assess:'home',spare:'end',subst:'easter',spec:[]}),
+ ch5:tp({n:'CH5',exam1min:4,blocks:9,per:6,assess:'home',spare:'end',subst:'both',spec:[{d:'',after:2,pos:'b',n:'Irregular verb list part 1'},{d:'',after:6,pos:'b',n:'Irregular verb list part 2'}]}),
+ ch6:tp({n:'CH6',exam1min:4,blocks:9,per:6,assess:'cano',spare:'end',subst:'both',spec:[]}),
+ y:tp({n:'Y',exam1min:4,blocks:9,per:6,assess:'ca',spare:'end',subst:'both',spec:[{d:'',after:2,pos:'a',n:'Pop-up quiz 1'},{d:'',after:6,pos:'a',n:'Pop-up quiz 2'}]})};
+const E85='Revision\nExam 1\nExam 2',pop=(a,b)=>[{d:'',after:a,pos:'a',n:'Pop-up quiz 1'},{d:'',after:b,pos:'a',n:'Pop-up quiz 2'}];
+const p85=(n,o)=>tp(Object.assign({n,fam:'p85',fun:'none',subst:'none',spare:'end',assess:'none',ending:E85,exam1:'',exam1min:4,spec:pop(4,8)},o));
+TPL.t6=p85('T6',{blocks:8,per:6,assess:'ca',exam1:X1,exam1from:'01-25',exam1to:'01-31',spec:pop(2,6)});
+TPL.t7=p85('T7',{blocks:12,per:4,exam1:X1,exam1min:6,exam1from:'01-25',exam1to:'01-31'});
+[['b11','B1.1'],['b22','B2.2'],['c12','C1.2']].forEach(([k,n])=>TPL[k]=p85(n,{blocks:12,per:4}));
+[['a2','A2'],['b12','B1.2'],['b21','B2.1'],['c11','C1.1']].forEach(([k,n])=>TPL[k]=p85(n,{blocks:10,per:5}));
+const tpOf=k=>{const o=JSON.parse(JSON.stringify(TPL[k]));delete o.n;delete o.fam;return o};
+const famOf=ct=>ct?(ct.fam||(/8\.5/.test(ct.n||'')?'p85':'std')):'any';
+const sampleCal=()=>({v:1,year:'2026-27',
+ types:[{id:'m9',fam:'std',n:'In-house 9 months',s:'2026-09-14',e:'2027-06-15',adj:0,fs:'',fe:'',after:'Summer Fun'},
+  {id:'m85',fam:'p85',n:'In-house 8.5 months',s:'2026-10-01',e:'2027-06-15',adj:0,fs:'2027-05-25',fe:'2027-05-31',after:'Teacher’s discretion'},
+  {id:'m8',fam:'std',n:'Extraescolar 8 months',s:'2026-10-01',e:'2027-05-31',adj:-1,fs:'2027-05-15',fe:'2027-05-21',after:'Summer Fun'}],
  hols:[{s:'2026-12-23',e:'2027-01-06',t:'xmas',n:'Christmas break'},{s:'2027-03-15',e:'2027-03-19',t:'fallas',n:'Fallas break'},{s:'2027-03-25',e:'2027-04-05',t:'easter',n:'Easter break'}],
- bank:[{d:'2026-10-09',n:'Valencian Community Day'},{d:'2026-10-12',n:'National Day'},{d:'2026-12-07',n:'Bridge day'},{d:'2026-12-08',n:'Immaculate Conception'}]};
-try{const v=localStorage.getItem('sched-v6');if(v)S=JSON.parse(v)}catch(e){}
+ bank:[{d:'2026-10-09',k:'bank',n:'Valencian Community Day'},{d:'2026-10-12',k:'bank',n:'National Day'},{d:'2026-12-07',k:'bridge',n:'Bridge day'},{d:'2026-12-08',k:'bank',n:'Immaculate Conception'}]});
+const normCal=o=>{if(!o||!Array.isArray(o.hols)||!Array.isArray(o.bank))throw 0;o.types=Array.isArray(o.types)?o.types:[];o.year=o.year||'';return o};
+let CAL=sampleCal(),calSrc='sample',editMode=false;
+try{const v=localStorage.getItem('sched-cal');if(v){CAL=normCal(JSON.parse(v));calSrc='saved'}}catch(e){}
+const ctOf=g=>CAL.types.find(x=>x.id==g.course);
+const mk=(n,t)=>{const c0=CAL.types[0]||{};const g=Object.assign({id:Math.random().toString(36).slice(2),name:n,type:t,course:c0.id||'',auto:!!c0.id,flex:[],fmt:'1',fh:'1',fun:'both',efun:'auto',start:c0.s||'2026-10-01',end:c0.e||'2027-06-15',days:[2,4],welcome:2,close:14,label:'Block',lens:'',exam1:X1,exam1after:0,ending:EN,note:'',over:{}},tpOf(t));g.per+=(+c0.adj||0);return g};
+let restored=false,expOpen=false,savOpen=false,xsepV=';',xbomV=false,armF=false,savedSnap='';const expSel=new Set(),expSeen=new Set();
+let S={cur:0,groups:[mk('CH5 · Tuesday & Thursday','ch5')]};
+try{const v=localStorage.getItem('sched-v7')||localStorage.getItem('sched-v6');if(v){const o=JSON.parse(v);if(o&&Array.isArray(o.groups)&&o.groups.length){S={cur:Math.min(o.cur||0,o.groups.length-1),groups:o.groups};restored=true}}}catch(e){}
+S.groups.forEach(g=>{if(g.course===undefined){g.course='';g.auto=false}});
+savedSnap=JSON.stringify(S.groups);
 let armed=false;
 const $=i=>document.getElementById(i),G=()=>S.groups[S.cur];
 const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(Date.UTC(a,b-1,c))};
@@ -117,9 +189,9 @@ const kindOf=n=>/fun/i.test(n)?'var(--fun)':/revision/i.test(n)?'var(--rev)':/ex
 
 function build(g){
  if(!g.start||!g.end||g.end<g.start||!g.days.length)return null;
- const bank=Object.fromEntries(S.bank.filter(b=>b.d).map(b=>[b.d,b.n]));
+ const bank=Object.fromEntries(CAL.bank.filter(b=>b.d).map(b=>[b.d,b.n]));
  const H=+g.fmt==2?2:1,FH=+g.fh==2?2:1,fhh=H==2&&FH==2?2:1;
- const hv=S.hols.filter(h=>h.s&&h.e&&h.e>=h.s),inH=k=>hv.some(h=>k>=h.s&&k<=h.e);
+ const hv=CAL.hols.filter(h=>h.s&&h.e&&h.e>=h.s),inH=k=>hv.some(h=>k>=h.s&&k<=h.e);
  const ty=t=>hv.filter(h=>h.t==t);
  const xS=ty('xmas').map(h=>h.s).sort()[0],fE=ty('fallas').map(h=>h.e).sort().pop();
  const eS=(ty('easter').map(h=>h.s).sort().find(s=>!fE||s>fE));
@@ -127,8 +199,8 @@ function build(g){
  const C=[];for(let d=P(g.start);iso(d)<=g.end;d=nx(d)){const k=iso(d);if(g.days.includes(d.getUTCDay())&&!bank[k]&&!inH(k)&&!fx[k])C.push(k)}
  const funs={};
  if(xS){const b=C.filter(k=>k<xS);if(b.length)funs[b[b.length-1]]='Christmas Fun'}
- const ef=(fE&&eS)?C.filter(k=>k>fE&&k<eS):[];ef.forEach(k=>funs[k]='Easter Fun');
- const fu=g.fun||'both';Object.keys(funs).forEach(k=>{if((funs[k]=='Christmas Fun'&&(fu=='none'||fu=='easter'))||(funs[k]=='Easter Fun'&&(fu=='none'||fu=='xmas')))delete funs[k]});
+ const gap=eS?C.filter(k=>k<eS&&(!fE||k>fE)):[],efn=g.efun||'auto',nE=efn=='auto'?(gap.length<=2?gap.length:1):Math.min(+efn||1,gap.length),ef=gap.slice(gap.length-nE);ef.forEach(k=>funs[k]='Easter Fun');
+ const fu=famOf(ctOf(g))=='p85'?'none':(g.fun||'both');Object.keys(funs).forEach(k=>{if((funs[k]=='Christmas Fun'&&(fu=='none'||fu=='easter'))||(funs[k]=='Easter Fun'&&(fu=='none'||fu=='xmas')))delete funs[k]});
  const funs0=Object.assign({},funs);
  const reg=new Set(C.filter(k=>!funs[k]));
  const mkPool=()=>{const a=[];reg.forEach(k=>{for(let i=0;i<H;i++)a.push(k)});if(H==2&&FH==1){Object.keys(funs).forEach(k=>a.push(k));Object.keys(fx).filter(k=>!/exam/i.test(fx[k])).forEach(k=>a.push(k))}return a.sort()};
@@ -136,18 +208,19 @@ function build(g){
  const W=+g.welcome||0,B=+g.blocks||0,per=Math.max(1,+g.per||6),L=g.label||'Block',lens={};
  String(g.lens||'').replace(/(\d+)\s*=\s*(\d+)/g,(m,a,b)=>lens[+a]=+b);
  const slots=g.spec.filter(x=>!x.d&&+x.after>0),e1=lines(g.exam1),en=lines(g.ending);
- let need=W+slots.length+e1.length+en.length+Object.keys(fn).length*fhh;for(let b=1;b<=B;b++)need+=lens[b]||per;
+ const ct=ctOf(g),fw=ct&&ct.fs&&ct.fe?{s:ct.fs,e:ct.fe}:null,lx0=en.map(t=>/exam/i.test(t)&&!/revision/i.test(t)).lastIndexOf(true),fwOn=!!fw&&lx0>=0,enN=fwOn?lx0+1:en.length,aft=(ct&&ct.after)||'Summer Fun';
+ let need=W+slots.length+e1.length+enN+Object.keys(fn).length*fhh;for(let b=1;b<=B;b++)need+=lens[b]||per;
  let sub=0;
  const yr0=xS?(+xS.slice(5,7)>6?+xS.slice(0,4)+1:+xS.slice(0,4)):0,mn0=+g.exam1min||4;
- if(g.subst=='both'&&yr0&&!+g.exam1after){let pre=W+slots.filter(x=>+x.after<=mn0).length+Object.keys(fn).filter(k=>k<=yr0+'-01-21').length*fhh;for(let b=1;b<=mn0;b++)pre+=lens[b]||per;
+ if(g.subst=='both'&&yr0&&!+g.exam1after){let pre=W+slots.filter(x=>+x.after<=mn0).length+Object.keys(fn).filter(k=>k<=yr0+'-'+mm(g.exam1to,'01-21')).length*fhh;for(let b=1;b<=mn0;b++)pre+=lens[b]||per;
   const xf=Object.keys(funs).find(k=>funs[k]=='Christmas Fun');
-  if(xf&&pool.filter(k=>k<=yr0+'-01-21').length<pre+1){delete funs[xf];reg.add(xf);pool=mkPool();sub++}}
+  if(xf&&pool.filter(k=>k<=yr0+'-'+mm(g.exam1to,'01-21')).length<pre+1){delete funs[xf];reg.add(xf);pool=mkPool();sub++}}
  if(g.subst!='none'){const cand=[...ef];if(g.subst=='both')Object.keys(funs).filter(k=>funs[k]=='Christmas Fun').forEach(k=>cand.push(k));
   while(need>pool.length&&cand.length){const k=cand.shift();if(!funs[k])continue;delete funs[k];reg.add(k);pool=mkPool();sub++}}
  const FL={};Object.keys(fn).forEach(d=>{const i=pool.indexOf(d);if(i<0)return;if(fhh==2){FL[i]=fn[d];FL[i+1]=fn[d]}else FL[H==2?i+1:i]=fn[d]});
  const plan=[],ff=()=>{while(FL[plan.length]!==undefined)plan.push({t:FL[plan.length],c:'var(--flex)',e:0})};for(let i=0;i<W;i++){ff();plan.push({t:'Welcome '+(i+1),c:'var(--wel)',e:1})}
  let t1=false,t1End=-1;const push=(t,c,e,x)=>{ff();plan.push(Object.assign({t,c,e},x))};
- const yr=xS?(+xS.slice(5,7)>6?+xS.slice(0,4)+1:+xS.slice(0,4)):0,wS=yr?yr+'-01-08':'',wE=yr?yr+'-01-21':'',mn=+g.exam1min||4;let t1d='';
+ const yr=xS?(+xS.slice(5,7)>6?+xS.slice(0,4)+1:+xS.slice(0,4)):0,wS=yr?yr+'-'+mm(g.exam1from,'01-08'):'',wE=yr?yr+'-'+mm(g.exam1to,'01-21'):'',mn=+g.exam1min||4;let t1d='';
  const isEx=t=>/exam/i.test(t)&&!/revision/i.test(t),ok=i=>pool[i]!==undefined&&(i==0||pool[i-1]!==pool[i])&&pool[i+1]===pool[i];
  const land=(i,l)=>{for(const t of l){while(FL[i]!==undefined)i++;if(isEx(t))return i;i++}return -1};
  const doE=()=>{if(H==2){const a=land(plan.length,e1);if(a>=0&&!ok(a)&&ok(land(plan.length,['Flexible',...e1])))push('Flexible','var(--flex)',0,{})}
@@ -161,19 +234,28 @@ function build(g){
   slots.filter(x=>x.after==b&&x.pos!='b').forEach(x=>push(x.n||'Special',kindOf(x.n||''),1,{}));
   if(!t1&&+g.exam1after&&b==+g.exam1after)doE()}
  if(!t1)doE();
+ let fxd='';
+ if(fwOn){const ex=en.slice(0,lx0+1),li=Math.max(0,ex.findIndex(isEx)),wi=pool.findIndex(k=>k>=fw.s),lim=Math.max(0,(wi<0?pool.length:wi)-li);
+  const spareN=Math.max(0,lim-plan.length),fl=Array.from({length:spareN},()=>({t:'Flexible',c:'var(--flex)',e:0}));
+  if(g.spare=='after')plan.splice(t1End,0,...fl);else plan.push(...fl);
+  if(H==2){const a=land(plan.length,ex);if(a>=0&&!ok(a)&&ok(land(plan.length,['Flexible',...ex])))push('Flexible','var(--flex)',0,{})}
+  ex.forEach((t,i)=>{push(t,kindOf(t),1,{});if(i==li)fxd=pool[plan.length-1]||''});
+  while(plan.length<pool.length)push(aft,kindOf(aft),1,{});
+ }else{
  if(H==2){const ex=en.findIndex(isEx);if(ex>=0&&!ok(pool.length-en.length+ex)&&ok(pool.length-en.length+ex-1))en.splice(en.map(isEx).lastIndexOf(true)+1,0,'Flexible')}
  const spareN=Math.max(0,pool.length-plan.length-en.length),fl=Array.from({length:spareN},()=>({t:'Flexible',c:'var(--flex)',e:0}));
  if(g.spare=='after')plan.splice(t1End,0,...fl);else plan.push(...fl);
  en.forEach(t=>push(t,kindOf(t),1,{}));
+ }
  const short=Math.max(0,plan.length-pool.length);
  const pc={};pool.forEach(k=>pc[k]=(pc[k]||0)+1);const pi={};pool.forEach((k,i)=>{if(pi[k]===undefined)pi[k]=i});
  const all=[...new Set([...pool,...Object.keys(funs),...Object.keys(fx)])].sort();
- const out=[];let n=0,nf=0,fullB=0;
+ const out=[],fins=[];let n=0,nf=0,fullB=0;
  const ntx=(x,b,k)=>x=='hw'?'HW / Continuous assessment '+b+' available':x=='cano'?'Continuous assessment '+b+' available':x=='home'?L+' '+b+' homework available':'Continuous Assessment '+b+' · opens '+sdt(k)+' · closes '+sdt(iso(new Date(P(k).getTime()+864e5*(+g.close||14))));
  all.forEach(k=>{n++;const f=fx[k]||funs[k];let hs=[];
   for(let j=0;j<(pc[k]||0);j++)hs.push(Object.assign({},plan[pi[k]+j]||{t:'Flexible',c:'var(--flex)',e:0}));
   if(f)hs.push({t:f,c:kindOf(f),e:1});
-  hs.forEach(x=>{if(x.c=='var(--flex)')nf++;if(x.fin)fullB=Math.max(fullB,x.fin);if(x.nb&&g.assess!='none')out.push({k,p:2,cls:'ass',t:ntx(g.assess,x.nb,k)})});
+  hs.forEach(x=>{if(x.c=='var(--flex)')nf++;if(x.fin){fullB=Math.max(fullB,x.fin);fins.push({b:x.fin,d:k})}if(x.nb&&g.assess!='none')out.push({k,p:2,cls:'ass',t:ntx(g.assess,x.nb,k)})});
   if(H==2){if(hs.length==1)hs.push(Object.assign({},hs[0]));const oa=g.over[k+'|*'];
    hs.forEach((x,j)=>{x.key=k+'|'+(j+1);if(oa)x.t=oa;if(g.over[x.key])x.t=g.over[x.key]})}
   else{hs[0].key=k;if(g.over[k])hs[0].t=g.over[k]}
@@ -181,15 +263,15 @@ function build(g){
  const hit=(a,b)=>{for(let d=P(a);iso(d)<=b;d=nx(d))if(g.days.includes(d.getUTCDay())&&iso(d)>=g.start&&iso(d)<=g.end)return 1};
  hv.forEach(h=>{if(hit(h.s,h.e))out.push({k:h.s<g.start?g.start:h.s,p:0,cls:'hol',t:(h.n||'Holiday')+' · no classes '+sh(h.s)+' – '+sh(h.e)})});
  Object.entries(bank).forEach(([k,nm])=>{if(k>=g.start&&k<=g.end&&g.days.includes(P(k).getUTCDay())&&!inH(k))out.push({k,p:0,cls:'hol',t:(nm||'Bank holiday')+' · no class on '+dtx(k)})});
- const tm=S.terms.filter(t=>t.s&&t.s<=g.end).sort((a,b)=>a.s<b.s?-1:1),oi=Math.max(0,tm.filter(t=>t.s<=g.start).length-1);
- tm.forEach((t,i)=>{if(i<oi)return;out.push({k:i==oi?g.start:t.s,p:-1,cls:'term',t:t.n||'Term'})});
+ const y2=+g.start.slice(5,7)>=8?+g.start.slice(0,4)+1:+g.start.slice(0,4),t2=y2+'-02-01';
+ out.push({k:g.start,p:-1,cls:'term',t:'First term'});if(t2>g.start&&t2<=g.end)out.push({k:t2,p:-1,cls:'term',t:'Second term'});
  out.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.p-b.p);
- return{out,n,nf,short,fullB,B,sub,t1d,wS,wE,bad,H,subN:[...new Set(Object.keys(funs0).filter(k=>!funs[k]&&!fn[k]).map(k=>funs0[k]))]};
+ return{out,n,nf,short,fullB,B,sub,t1d,wS,wE,bad,H,fxd,fw,fins,subN:[...new Set(Object.keys(funs0).filter(k=>!funs[k]&&!fn[k]).map(k=>funs0[k]))]};
 }
 function render(){
- const g=G(),r=build(g);
+ const g=G(),r=build(g);calUI();expoUI();restUI();
  $('tabs').innerHTML=S.groups.map((x,i)=>'<button class="tab'+(i==S.cur?' on':'')+'" data-tab="'+i+'">'+esc(x.name||'Group '+(i+1))+'</button>').join('')+
-  '<button class="btn" data-act="new">+ New group</button><div class="tb"><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del"'+(armed?' style="border-color:#c0392b;color:#c0392b"':'')+'>'+(armed?'Click again to delete':'Delete')+'</button><button class="btn" id="copy">Copy for Excel</button><button class="btn p" id="print">Print / save PDF</button></div>';
+  '<button class="btn" data-act="new">+ New group</button><div class="tb"><button class="btn" data-act="exp">Export CSV</button><button class="btn" data-act="sav">Save / open work'+(isDirty()?' ●':'')+'</button><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del"'+(armed?' style="border-color:#c0392b;color:#c0392b"':'')+'>'+(armed?'Click again to delete':'Delete')+'</button><button class="btn" id="copy">Copy for Excel</button><button class="btn p" id="print">Print / save PDF</button></div>';
  $('copy').onclick=copy;$('print').onclick=()=>window.print();
  const dn=g.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DF[d]).join(' & ');
  $('hT').textContent=g.name||dn||'Schedule';$('hS').textContent=(g.name&&dn?dn+' · ':'')+(g.start&&g.end?dtx(g.start)+' to '+dtx(g.end):'Choose dates');
@@ -197,20 +279,26 @@ function render(){
  if(!r){$('rows').innerHTML='<tr><td class="empty">Pick a start date, a later end date and at least one class day.</td></tr>';$('chips').innerHTML='';return}
  $('rows').innerHTML=r.out.map(o=>o.cls=='term'?'<tr class="term"><td colspan="3">'+esc(o.t)+'</td></tr>':o.cls=='ass'||o.cls=='hol'?'<tr class="'+o.cls+'"><td colspan="3">'+esc(o.t)+'</td></tr>':
   '<tr class="l" style="--c:'+o.c+'"><td class="n">'+o.n+'</td><td class="d">'+dt(o.d)+'</td><td class="t'+(o.hs.length>1?' m':'')+'">'+o.hs.map(x=>'<div class="hh'+(x.e?' e':'')+'" style="--c:'+x.c+'" contenteditable="plaintext-only" data-k="'+x.key+'">'+esc(x.t)+'</div>').join('')+'</td></tr>').join('');
- $('chips').innerHTML='<span class="chip"><b>'+r.n+'</b> sessions</span><span class="chip"><b>'+r.fullB+'</b> of '+r.B+' blocks fit</span><span class="chip"><b>'+r.nf+'</b> flexible'+(r.H==2?' hours':'')+'</span>'+
+ $('chips').innerHTML='<span class="chip"><b>'+r.n+'</b> sessions</span><span class="chip"><b>'+r.fullB+'</b> of '+r.B+' blocks fit</span><span class="chip"><b>'+r.nf+'</b> flexible'+(r.H==2?(famOf(ctOf(g))=='p85'?' half-sessions':' hours'):'')+'</span>'+
   (r.subN.length?'<span class="chip">Replaced by regular lessons to fit the blocks: '+r.subN.join(', ')+'</span>':'')+
   (r.bad.length?'<span class="chip warn">Flexible date is not a class day: '+r.bad.map(sdt).join(', ')+'</span>':'')+
-  (r.t1d&&r.wS&&r.t1d>r.wE?'<span class="chip warn">Term 1 exam starts '+sdt(r.t1d)+', later than the 8–21 Jan target</span>':'')+
+  (r.t1d&&r.wS&&r.t1d>r.wE?'<span class="chip warn">Term 1 exam starts '+sdt(r.t1d)+', later than the '+sh(r.wS)+'–'+sh(r.wE)+' target</span>':'')+
+  (r.fxd&&r.fw&&r.fxd>r.fw.e?'<span class="chip warn">Final exam starts '+sdt(r.fxd)+', later than the '+sh(r.fw.s)+'–'+sh(r.fw.e)+' window</span>':'')+
+  (outOfYear(g)?'<span class="chip warn">This group’s dates fall outside the calendar’s academic year ('+esc(CAL.year)+')</span>':'')+
+  (!CAL.hols.length&&!CAL.bank.length?'<span class="chip warn">The calendar has no holidays</span>':'')+
   (r.short?'<span class="chip warn">Short by '+r.short+' lesson'+(r.short>1?'s':'')+': extend the end date, add class days or reduce blocks</span>':'');
  $('note2').textContent=g.note||'';$('foot').textContent=Object.keys(g.over).length?Object.keys(g.over).length+' lesson title(s) edited by hand.':'';
- try{localStorage.setItem('sched-v6',JSON.stringify(S))}catch(e){}
+ try{localStorage.setItem('sched-v7',JSON.stringify(S))}catch(e){}
 }
 const HT=[['xmas','Christmas'],['fallas','Fallas'],['easter','Easter'],['other','Other']],PS=[['a','after notice'],['b','before notice']];
-const FD={flex:[['d','date'],['n','text','Label (optional), default “Flexible”']],hols:[['s','date'],['e','date'],['t','sel',HT],['n','text','Name, e.g. Easter break']],bank:[['d','date'],['n','text','Name']],terms:[['s','date'],['n','text','Name, e.g. Second term']],
+const FD={flex:[['d','date'],['n','text','Label (optional), default “Flexible”']],hols:[['s','date'],['e','date'],['t','sel',HT],['n','text','Name, e.g. Easter break']],bank:[['d','date'],['k','sel',[['bank','Bank holiday'],['bridge','Bridge day']]],['n','text','Name']],types:[],
  spec:[['d','date'],['after','num'],['pos','sel',PS],['n','text','Name, e.g. Pop-up quiz 1']]};
-const arr=id=>id=='spec'||id=='flex'?(G()[id]=G()[id]||[]):S[id];
+const arr=id=>id=='spec'||id=='flex'?(G()[id]=G()[id]||[]):CAL[id];
+const CALL=['hols','bank','types'];
 function lists(){
- Object.keys(FD).forEach(id=>{$(id).innerHTML=arr(id).map((it,i)=>{
+ Object.keys(FD).forEach(id=>{if(id=='types'){$(id).innerHTML=CAL.types.map((it,i)=>{const a='data-l="types" data-i="'+i+'" ',f=(k,l,ty,ex)=>'<div><label>'+l+'</label><input type="'+ty+'" '+a+'data-f="'+k+'" value="'+esc(it[k]===undefined?'':it[k])+'"'+(ex||'')+'></div>';
+  return '<div class="item"><button class="x" data-del="types" data-i="'+i+'" aria-label="Remove">×</button>'+f('n','Name','text')+'<div><label>Group types offered</label><select '+a+'data-f="fam"><option value="std"'+(famOf(it)=='std'?' selected':'')+'>Infants, CH and Y</option><option value="p85"'+(famOf(it)=='p85'?' selected':'')+'>8.5-month (T6, T7, A2…)</option></select></div><div class="g2">'+f('s','First class','date')+f('e','Course ends','date')+'</div><div class="g2">'+f('fs','Final exam window from','date')+f('fe','Window until','date')+'</div><div class="g2">'+f('adj','Block length change','number')+f('after','Lesson after exam','text')+'</div></div>'}).join('');return}
+  $(id).innerHTML=arr(id).map((it,i)=>{
   const a='data-l="'+id+'" data-i="'+i+'" ';let r1='',r2='';
   FD[id].forEach(f=>{const k=f[0],v=it[k]===undefined?'':it[k];
    if(f[1]=='date')r1+='<input type="date" '+a+'data-f="'+k+'" value="'+v+'" aria-label="Date">';
@@ -219,19 +307,39 @@ function lists(){
    else r2+='<input type="text" '+a+'data-f="'+k+'" placeholder="'+f[2]+'" value="'+esc(v)+'" aria-label="Name">'});
   return '<div class="item"><button class="x" data-del="'+id+'" data-i="'+i+'" aria-label="Remove">×</button><div class="g2">'+r1+'</div><div class="'+(r2.includes('<select')?'g2':'')+'">'+r2+'</div></div>'}).join('')});
  const g=G();$('days').innerHTML=[1,2,3,4,5,6,0].map(d=>'<label><input type="checkbox" value="'+d+'"'+(g.days.includes(d)?' checked':'')+'><span>'+DN[d]+'</span></label>').join('');
- ['tpl','name','start','end','fmt','fh','welcome','blocks','per','label','lens','assess','close','spare','subst','fun','exam1','exam1min','exam1after','ending','note'].forEach(k=>{const v=k=='tpl'?(g.type||''):(k=='fmt'||k=='fh')?(g[k]||'1'):k=='fun'?(g.fun||'both'):g[k];$(k).value=(k=='exam1after'&&!v)?'':(k=='exam1min'&&!v)?4:v});
+ ['tpl','name','start','end','fmt','fh','welcome','blocks','per','label','lens','assess','close','spare','subst','fun','efun','exam1','exam1min','exam1from','exam1to','exam1after','ending','note'].forEach(k=>{const v=k=='tpl'?(g.type||''):(k=='fmt'||k=='fh')?(g[k]||'1'):k=='fun'?(g.fun||'both'):k=='efun'?(g.efun||'auto'):g[k];$(k).value=(k=='exam1after'&&!v)?'':(k=='exam1min'&&!v)?4:(k=='exam1from'&&!v)?'01-08':(k=='exam1to'&&!v)?'01-21':v});
 }
 document.addEventListener('input',e=>{const t=e.target,g=G();
- if(t.id=='tpl'){g.type=t.value;if(TPL[t.value]){Object.assign(g,JSON.parse(JSON.stringify(TPL[t.value])));g.over={}}lists();render();return}
- if(t.dataset.l)arr(t.dataset.l)[t.dataset.i][t.dataset.f]=t.value;
+ if(t.id=='cjson'||t.id=='ld'||t.id=='sld'||t.id=='stext')return;
+ if(t.dataset.xg!==undefined){t.checked?expSel.add(t.dataset.xg):expSel.delete(t.dataset.xg);return}
+ if(t.dataset.xall!==undefined){S.groups.forEach(g=>t.checked?expSel.add(g.id):expSel.delete(g.id));expoUI();return}
+ if(t.id=='xsep'){xsepV=t.value;return}if(t.id=='xbom'){xbomV=t.checked;return}
+ if(t.id=='cyear'){CAL.year=t.value;calEdit();render();return}
+ if(t.id=='course'){g.course=t.value;const ct=ctOf(g);g.auto=!!ct;if(ct&&TPL[g.type]&&TPL[g.type].fam!=famOf(ct))g.type='';if(ct){g.start=ct.s||g.start;g.end=ct.e||g.end;if(TPL[g.type])g.per=TPL[g.type].per+(+ct.adj||0)}lists();render();return}
+ if(t.id=='tpl'){g.type=t.value;if(TPL[t.value]){Object.assign(g,tpOf(t.value));g.over={};const ct=ctOf(g);if(ct)g.per+=(+ct.adj||0)}lists();render();return}
+ if(t.dataset.l){arr(t.dataset.l)[t.dataset.i][t.dataset.f]=t.value;if(CALL.includes(t.dataset.l))calEdit()}
  else if(t.type=='checkbox')g.days=[...document.querySelectorAll('#days input:checked')].map(x=>+x.value);
  else if(t.dataset.k){const k=t.dataset.k,v=t.textContent.trim();if(v)g.over[k]=v;else delete g.over[k];return}
- else if(t.id&&t.id in g&&typeof g[t.id]!='object'){g[t.id]=t.type=='number'?Math.max(0,+t.value):t.value;if(['blocks','per','assess','spare','subst','exam1','exam1after','ending','lens','label'].includes(t.id))g.type=''}
+ else if(t.id&&t.id in g&&typeof g[t.id]!='object'){g[t.id]=t.type=='number'?Math.max(0,+t.value):t.value;if(t.id=='start'||t.id=='end')g.auto=false;if(['blocks','per','assess','spare','subst','exam1','exam1from','exam1to','exam1after','ending','lens','label'].includes(t.id))g.type=''}
  render()});
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.k)render()});
 document.addEventListener('click',e=>{const t=e.target;
- if(t.dataset.add){const b={hols:{s:'',e:'',t:'other',n:''},bank:{d:'',n:''},terms:{s:'',n:''},spec:{d:'',after:'',pos:'a',n:''},flex:{d:'',n:''}}[t.dataset.add];arr(t.dataset.add).push(b);lists();render()}
- if(t.dataset.del){arr(t.dataset.del).splice(+t.dataset.i,1);lists();render()}
+ if(t.dataset.view)view(t.dataset.view);
+ if(t.dataset.act=='shared')useShared();
+ if(t.dataset.act=='edit'){editMode=!editMode;calUI()}
+ const ac=t.dataset.act;
+ if(ac=='pcal'){try{window.print()}catch(x){}}
+ if(ac=='exp'){expOpen=!expOpen;expoUI()}
+ if(ac=='sav'){savOpen=!savOpen;$('sav').hidden=!savOpen}
+ if(ac=='xdl'){const tx=csvText();if(tx){try{dlFile('block-finish-dates.csv',tx,'text/csv;charset=utf-8');xmsg('Download started. If nothing happens (some previews block downloads), use Copy CSV.')}catch(x){xmsg('Download blocked: use Copy CSV.')}}}
+ if(ac=='xcp'){const tx=csvText();if(tx)clip(tx).then(()=>xmsg('Copied to the clipboard.')).catch(()=>xmsg('Copy blocked by the browser.'))}
+ if(ac=='sdl'){try{dlFile('schedules-'+(CAL.year||'work')+'-'+new Date().toISOString().slice(0,10)+'.json',savePayload(),'application/json');savedSnap=JSON.stringify(S.groups);$('smsg').textContent='Save started at '+new Date().toTimeString().slice(0,5)+'. If nothing happens (some previews block downloads), use Copy as text.';render()}catch(x){$('smsg').textContent='Download blocked: use Copy as text.'}}
+ if(ac=='scp'){clip(savePayload()).then(()=>{savedSnap=JSON.stringify(S.groups);$('smsg').textContent='Copied at '+new Date().toTimeString().slice(0,5)+'. Paste it into a text file and keep it.';render()}).catch(()=>{$('smsg').textContent='Copy blocked by the browser.'})}
+ if(ac=='sload')loadWork($('stext').value);
+ if(ac=='hiderest'){restored=false;restUI()}
+ if(ac=='fresh'){if(armF){S={cur:0,groups:[mk('CH5 · Tuesday & Thursday','ch5')]};restored=false;armF=false;savedSnap=JSON.stringify(S.groups);lists();render()}else{armF=true;restUI();setTimeout(()=>{armF=false;restUI()},3000)}}
+ if(t.dataset.add){const b={hols:{s:'',e:'',t:'other',n:''},bank:{d:'',k:'bank',n:''},types:{id:'t'+Math.random().toString(36).slice(2,6),fam:'std',n:'',s:'',e:'',adj:0,fs:'',fe:'',after:'Summer Fun'},spec:{d:'',after:'',pos:'a',n:''},flex:{d:'',n:''}}[t.dataset.add];arr(t.dataset.add).push(b);if(CALL.includes(t.dataset.add))calEdit();lists();render()}
+ if(t.dataset.del){arr(t.dataset.del).splice(+t.dataset.i,1);if(CALL.includes(t.dataset.del))calEdit();lists();render()}
  if(t.dataset.tab){S.cur=+t.dataset.tab;armed=false;lists();render()}
  const a=t.dataset.act;
  if(a=='new'){S.groups.push(mk('New group','ch5'));S.cur=S.groups.length-1;lists();render()}
@@ -241,5 +349,94 @@ async function copy(){const r=build(G());if(!r)return;const b=$('copy');
  const tsv=r.out.map(o=>o.cls=='l'?[o.n,dtx(o.d),o.hs.map(x=>x.t).join(' / ')].join('\t'):o.t).join('\n');
  try{await navigator.clipboard.writeText(tsv);b.textContent='Copied'}catch(e){b.textContent='Copy blocked: use Print'}
  setTimeout(()=>b.textContent='Copy for Excel',2000)}
-lists();render();
+
+const msg=t=>{$('cmsg').textContent=t};
+function syncAuto(){S.groups.forEach(g=>{const ct=ctOf(g);if(g.auto&&ct){g.start=ct.s||g.start;g.end=ct.e||g.end;if(TPL[g.type])g.per=TPL[g.type].per+(+ct.adj||0)}})}
+function calEdit(){calSrc='saved';delete CAL.sample;try{localStorage.setItem('sched-cal',JSON.stringify(CAL))}catch(e){}syncAuto()}
+function outOfYear(g){const y=+String(CAL.year).slice(0,4);return y&&g.start&&g.end&&(g.start<y+'-08-01'||g.end>(y+1)+'-08-31')}
+function view(v){$('vS').hidden=v!='s';$('vA').hidden=v!='a';if(typeof window!='undefined'&&window.scrollTo)window.scrollTo(0,0);if(document.body&&document.body.dataset)document.body.dataset.view=v;document.querySelectorAll('.navb').forEach(b=>b.classList.toggle('on',b.dataset.view==v))}
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(Date.UTC(y,mo-1,da))}
+const BL=['#1d4ed8','#60a5fa','#0ea5e9','#6366f1'],GR=['#15803d','#4ade80','#0d9488','#84cc16'],shy=x=>sh(x)+' '+x.slice(0,4);
+function courseMarks(){const st={},en={};CAL.types.forEach(t=>{if(t.s)(st[t.s]=st[t.s]||[]).push(t.n||'Course');if(t.e)(en[t.e]=en[t.e]||[]).push(t.n||'Course')});
+ const sk=Object.keys(st).sort(),ek=Object.keys(en).sort();return{st,en,sc:Object.fromEntries(sk.map((k,i)=>[k,BL[i%BL.length]])),ec:Object.fromEntries(ek.map((k,i)=>[k,GR[i%GR.length]]))}}
+function yearView(){const y1=+String(CAL.year).slice(0,4)||new Date().getFullYear(),H=new Set(),B=new Set(),cm=courseMarks();
+ CAL.hols.forEach(h=>{if(h.s&&h.e&&h.e>=h.s)for(let d=P(h.s);iso(d)<=h.e;d=nx(d))H.add(iso(d))});CAL.bank.forEach(b=>b.d&&B.add(b.d));
+ let o='';for(let m=0;m<12;m++){const mo=(8+m)%12,y=mo>=8?y1:y1+1,off=(new Date(Date.UTC(y,mo,1)).getUTCDay()+6)%7,nd=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+  o+='<div class="mo"><b>'+MO[mo]+' '+y+'</b><div class="gr">'+'<i></i>'.repeat(off);
+  for(let d=1;d<=nd;d++){const k=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),wk=(off+d-1)%7>=5,hb=B.has(k)?'#c0392b':H.has(k)?'#b7791f':'';
+   let cls=B.has(k)?'b':H.has(k)?'h':wk?'w':'',sty='',tt='';
+   if(cm.st[k]){cls+=' st';sty='background:'+cm.sc[k]+';color:#fff;opacity:1;'+(hb?'box-shadow:inset 0 0 0 2px '+hb+';':'');tt='Course start: '+cm.st[k].join(', ')}
+   else if(cm.en[k]){cls+=' en';sty='background:'+cm.ec[k]+';color:#fff;opacity:1;'+(hb?'box-shadow:inset 0 0 0 2px '+hb+';':'');tt='Course end: '+cm.en[k].join(', ')}
+   o+='<i class="'+cls+'"'+(sty?' style="'+sty+'"':'')+(tt?' title="'+esc(tt)+'"':'')+'>'+d+'</i>'}
+  o+='</div></div>'}
+ return o}
+function yearLegend(){const cm=courseMarks();let o='<div class="yl">';
+ Object.keys(cm.st).sort().forEach(k=>o+='<span><i style="background:'+cm.sc[k]+'"></i>▶ Start '+shy(k)+': '+esc(cm.st[k].join(', '))+'</span>');
+ Object.keys(cm.en).sort().forEach(k=>o+='<span><i style="background:'+cm.ec[k]+'"></i>■ End '+shy(k)+': '+esc(cm.en[k].join(', '))+'</span>');
+ return o+'<span><i style="background:var(--hol)"></i>Holiday period</span><span><i style="background:#c0392b"></i>Bank holiday / bridge day</span></div>'}
+function calUI(){const g=G(),cs=$('course');
+ cs.innerHTML='<option value="">Custom dates</option>'+CAL.types.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.n||'Course')+'</option>').join('');cs.value=g.course||'';
+ const ct=ctOf(g),fam=famOf(ct);
+ $('tpl').innerHTML='<option value="">Custom</option>'+Object.keys(TPL).filter(k=>fam=='any'||TPL[k].fam==fam).map(k=>'<option value="'+k+'">'+esc(TPL[k].n)+'</option>').join('');$('tpl').value=g.type||'';
+ const p85=fam=='p85';
+ $('fmt').innerHTML=p85?'<option value="1">1.5 hours (two a week)</option><option value="2">3 hours (once a week)</option>':'<option value="1">1 hour (two a week)</option><option value="2">2 hours (one a week)</option>';$('fmt').value=g.fmt||'1';
+ $('fh').innerHTML=p85?'<option value="1">Half of the session</option><option value="2">The whole session</option>':'<option value="1">1 hour of the session</option><option value="2">The whole session</option>';$('fh').value=g.fh||'1';
+ $('fhl').textContent=p85?'Flexible lessons take (3h groups)':'Fun / flexible take (2h)';
+ $('fhint').textContent=p85?'3-hour groups: the other half of a flexible session is used for content. Exams always share one session. A block can end in the first half and the next start in the second.':'2h groups: the other hour of a fun or flexible session is used for content. Exams always share one session. A block can end in the first hour and the next start in the second.';
+ $('wfun').hidden=$('wfun2').hidden=p85;
+ $('chint').textContent=ct&&g.type&&TPL[g.type]&&TPL[g.type].fam!=fam?'This group type does not belong to the selected course type. Choose one from the list.':'';
+ const nm=CAL.year?'Calendar '+CAL.year:'Calendar',b=$('calbar'),b2=$('calbar2'),shy=x=>sh(x)+' '+x.slice(0,4);
+ let c1='calbar',h1='',h2='';
+ if(calSrc=='sample'||CAL.sample){c1+=' warn';h1='<span>Sample calendar with placeholder dates. Create or load your real calendar before using these schedules.</span><button class="btn" data-view="a">Open calendar</button>';h2='<span>Sample calendar with placeholder dates. Click “Edit calendar” to create yours, or load a calendar file.</span>'}
+ else if(calSrc=='file')h1=h2='<span>'+esc(nm)+' · shared calendar</span>';
+ else h1=h2='<span>'+esc(nm)+' · edited in this browser, not yet shared</span><button class="btn" data-act="shared">Use shared calendar</button>';
+ b.className=b2.className=c1;b.innerHTML=h1;b2.innerHTML=h2;
+ const li=CAL.hols.filter(h=>h.s&&h.e).map(h=>'<li>'+esc(h.n||'Holiday')+': '+sh(h.s)+' – '+sh(h.e)+'</li>').concat(CAL.bank.filter(x=>x.d).map(x=>'<li>'+sh(x.d)+': '+esc(x.n||'Bank holiday')+(x.k=='bridge'?' (bridge)':'')+'</li>')).join('');
+ $('calsum').innerHTML='<details><summary>'+esc(nm)+' · '+CAL.hols.length+' holiday periods · '+CAL.bank.length+' bank / bridge days</summary><ul class="cl">'+li+'</ul></details><button class="btn" data-view="a">Back to calendar (step 1)</button>';
+ const lt=CAL.types.map(t=>'<li><b>'+esc(t.n||'Course')+'</b>: '+(t.s&&t.e?shy(t.s)+' – '+shy(t.e):'no dates')+(t.fs&&t.fe?' · final exam from '+sh(t.fs)+' to '+sh(t.fe):'')+'</li>').join(''),
+  lh=CAL.hols.filter(h=>h.s&&h.e).map(h=>'<li><b>'+esc(h.n||'Holiday')+'</b>: '+shy(h.s)+' – '+shy(h.e)+'</li>').join('')||'<li>None</li>',
+  lb=CAL.bank.filter(x=>x.d).map(x=>'<li>'+shy(x.d)+': '+esc(x.n||'Bank holiday')+(x.k=='bridge'?' (bridge day)':'')+'</li>').join('')||'<li>None</li>';
+ $('csum').innerHTML='<h2>Course types</h2><ul class="cl big">'+lt+'</ul><h2>Holiday periods</h2><ul class="cl big">'+lh+'</ul><h2>Bank holidays and bridge days</h2><ul class="cl big">'+lb+'</ul>';
+ $('pcal').innerHTML='<h1 style="margin:0;font-size:22px">Academic year calendar '+esc(CAL.year)+'</h1><div class="pm">'+yearView()+'</div>'+yearLegend()+'<div class="pl"><div><b>Course types</b><ul>'+lt+'</ul></div><div><b>Holiday periods</b><ul>'+lh+'</ul></div><div><b>Bank holidays and bridge days</b><ul>'+lb+'</ul></div></div>';
+ $('csum').hidden=editMode;$('cedit').hidden=!editMode;$('cshare').hidden=!editMode;$('editbtn').textContent=editMode?'Done editing':'Edit calendar';
+ if(document.activeElement!==$('cyear'))$('cyear').value=CAL.year||'';
+ $('yv').innerHTML=yearView();$('yleg').innerHTML=yearLegend();if(document.activeElement!==$('cjson'))$('cjson').value=JSON.stringify(CAL,null,1)}
+function loadText(tx){try{CAL=normCal(JSON.parse(tx));calEdit();lists();render();msg('Calendar loaded. It is kept in this browser until you upload it as calendar.json.')}catch(x){msg('That is not a valid calendar file.')}}
+function useShared(){try{localStorage.removeItem('sched-cal')}catch(e){}
+ fetch('calendar.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(o=>{CAL=normCal(o);calSrc='file'}).catch(()=>{CAL=sampleCal();calSrc='sample'}).then(()=>{syncKeep();lists();render();msg(calSrc=='file'?'Using the shared calendar.json.':'No shared calendar.json found, so the sample calendar is shown.')})}
+$('easter').onclick=()=>{const y=(+String(CAL.year).slice(0,4)||0)+1;if(!y)return msg('Enter the academic year first, for example 2026-27.');const E=easter(y),s=iso(new Date(E.getTime()-3*864e5)),e=iso(new Date(E.getTime()+8*864e5)),x=CAL.hols.find(h=>h.t=='easter');
+ if(x){x.s=s;x.e=e}else CAL.hols.push({s,e,t:'easter',n:'Easter break'});calEdit();lists();render();msg('Easter Sunday is '+sdt(iso(E))+'. The Easter break was set from '+sdt(s)+' to '+sdt(e)+'; adjust it if your school differs.')};
+$('dl').onclick=()=>{try{const b=new Blob([JSON.stringify(CAL,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='calendar.json';document.body.appendChild(a);a.click();a.remove();msg('Download started. If nothing happens (some previews block downloads), use Copy JSON and paste it into a file named calendar.json.')}catch(x){msg('Download blocked: use Copy JSON instead.')}};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(CAL,null,1));msg('Copied. Paste it into a file named calendar.json.')}catch(x){msg('Copy blocked: select the text in the box below and copy it by hand.')}};
+$('ld').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>loadText(r.result);r.readAsText(f);e.target.value=''};
+$('lt').onclick=()=>loadText($('cjson').value);
+if(calSrc!='saved')fetch('calendar.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(o=>{CAL=normCal(o);calSrc='file';syncKeep();lists();render()}).catch(()=>{});
+const isDirty=()=>JSON.stringify(S.groups)!==savedSnap;
+const sig=()=>{let h=5381;const t=JSON.stringify(CAL);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h>>>0)};
+function dlFile(name,text,type){const b=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+const clip=t=>navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject();
+const xmsg=t=>{const e=$('xmsg');if(e)e.textContent=t};
+function expoUI(){const x=$('expo');x.hidden=!expOpen;if(!expOpen)return;
+ S.groups.forEach(g=>{if(!expSeen.has(g.id)){expSeen.add(g.id);expSel.add(g.id)}});
+ x.innerHTML='<b>Export block finish dates (CSV)</b><p class="hint">Tick the groups to include. One row per block: group;course_type;group_type;block;finish_date (dates as YYYY-MM-DD).</p>'+
+  '<label><input type="checkbox" data-xall'+(S.groups.every(g=>expSel.has(g.id))?' checked':'')+'> Select all</label>'+
+  S.groups.map((g,i)=>'<label><input type="checkbox" data-xg="'+g.id+'"'+(expSel.has(g.id)?' checked':'')+'> '+esc(g.name||'Group '+(i+1))+'</label>').join('')+
+  '<div class="btns" style="margin-top:8px"><select id="xsep" style="width:auto"><option value=";"'+(xsepV==';'?' selected':'')+'>Separator ;</option><option value=","'+(xsepV==','?' selected':'')+'>Separator ,</option></select><label style="margin:0"><input type="checkbox" id="xbom"'+(xbomV?' checked':'')+'> Add BOM (for Excel)</label><button class="btn p" data-act="xdl">Download CSV</button><button class="btn" data-act="xcp">Copy CSV</button></div><p class="hint" id="xmsg"></p>'}
+function csvText(){const sep=xsepV,q=v=>{v=String(v);return v.includes(sep)||/["\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const sel=S.groups.filter(g=>expSel.has(g.id));if(!sel.length){xmsg('Select at least one group.');return ''}
+ const rows=[['group','course_type','group_type','block','finish_date']];
+ sel.forEach(g=>{const r=build(g);if(!r)return;const ct=ctOf(g),tn=TPL[g.type]?TPL[g.type].n:'Custom';r.fins.slice().sort((a,b)=>a.b-b.b).forEach(f=>rows.push([g.name||'Group',ct?ct.n:'Custom dates',tn,f.b,f.d]))});
+ return (xbomV?'\uFEFF':'')+rows.map(r=>r.map(q).join(sep)).join('\r\n')+'\r\n'}
+const savePayload=()=>JSON.stringify({app:'schedule-builder',v:1,saved:new Date().toISOString(),calYear:CAL.year,calSig:sig(),cur:S.cur,groups:S.groups},null,1);
+function loadWork(tx){const m=t=>{$('smsg').textContent=t};
+ try{const o=JSON.parse(tx);if(!o||o.app!='schedule-builder'||!Array.isArray(o.groups)||!o.groups.length)throw 0;
+  S={cur:Math.min(o.cur||0,o.groups.length-1),groups:o.groups};S.groups.forEach(g=>{if(g.course===undefined){g.course='';g.auto=false}});
+  restored=false;savedSnap=JSON.stringify(S.groups);expSel.clear();expSeen.clear();lists();render();
+  m(o.calYear!=CAL.year?'Opened. This work was saved with the '+(o.calYear||'unknown')+' calendar, but the current calendar is '+(CAL.year||'unknown')+'. Review the dates of each group.':o.calSig!=sig()?'Opened. The calendar has changed since this work was saved, so some dates may have moved. Review each group.':'Opened '+S.groups.length+' group(s).')}
+ catch(x){m('That is not a saved schedules file.')}}
+function restUI(){const b=$('rest');if(!restored){b.hidden=true;return}b.hidden=false;b.innerHTML='<span>Restored '+S.groups.length+' group'+(S.groups.length>1?'s':'')+' from your last session in this browser.</span><span class="btns"><button class="btn" data-act="hiderest">OK</button><button class="btn" data-act="fresh"'+(armF?' style="border-color:#c0392b;color:#c0392b"':'')+'>'+(armF?'Click again to discard':'Start fresh')+'</button></span>'}
+function syncKeep(){const was=JSON.stringify(S.groups)===savedSnap;syncAuto();if(was)savedSnap=JSON.stringify(S.groups)}
+$('sld').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>loadWork(r.result);r.readAsText(f);e.target.value=''};
+if(typeof window!='undefined'&&window.addEventListener)window.addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
+lists();render();view('a');
 </script></body></html>
